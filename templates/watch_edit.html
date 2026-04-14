@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Edit Watch #{{ w.id }} – {{ w.name }}{% endblock %}
+{% block content %}
+
+<h1 class="text-2xl font-bold">Edit Watch #{{ w.id }}</h1>
+<p class="text-sm text-slate-500 dark:text-slate-400 mt-1">수정 후 저장하면 주기 작업도 자동으로 갱신됩니다.</p>
+
+<div class="mt-4 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+  <form method="post" action="{{ url_for('edit_watch_submit', watch_id=w.id) }}" class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">이름</label>
+        <input name="name" value="{{ w.name }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">간격(분)</label>
+        <input name="interval_min" type="number" min="1" value="{{ w.interval_min }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">페이지 수(최대)</label>
+        <input name="max_pages" type="number" min="1" value="{{ w.max_pages }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">구독자 From</label>
+        <input name="subs_from" type="number" value="{{ w.subscribers_from or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">구독자 To</label>
+        <input name="subs_to" type="number" value="{{ w.subscribers_to or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div class="flex items-center gap-3">
+        <label class="text-sm text-slate-500 dark:text-slate-400">수익화 여부</label>
+        <input type="checkbox" name="monetization" class="w-5 h-5" {% if w.monetization %}checked{% endif %}>
+      </div>
+    </div>
+
+    <div class="mt-2">
+      <label class="block text-sm text-slate-500 dark:text-slate-400">카테고리 (복수 선택)</label>
+      <div class="mt-2 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
+        {% set selected = w.topics_list() %}
+        {% for tid, tname in TOPIC_MAP.items() %}
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="topics" value="{{ tid }}" class="w-4 h-4" {% if tid in selected %}checked{% endif %}>
+            <span class="truncate">{{ tname }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        미선택 시 전체 카테고리를 대상으로 검색합니다.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">가격 From($)</label>
+        <input name="price_from" type="number" value="{{ w.price_from or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">가격 To($)</label>
+        <input name="price_to" type="number" value="{{ w.price_to or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">월수익 From($)</label>
+        <input name="income_from" type="number" value="{{ w.income_from or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block text-sm text-slate-500 dark:text-slate-400">월수익 To($)</label>
+        <input name="income_to" type="number" value="{{ w.income_to or '' }}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+    </div>
+
+    <div class="pt-2 flex items-center gap-2">
+      <button class="px-4 py-2 rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-900">변경 저장</button>
+      <a href="{{ url_for('watch_detail', watch_id=w.id) }}"
+         class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">취소</a>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

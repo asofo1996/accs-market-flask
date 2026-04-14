@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}ACC's Market Watcher{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dark');
+        if (saved !== null) {
+          document.documentElement.classList.toggle('dark', JSON.parse(saved));
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script>
+    window.tailwind = { config: { darkMode: 'class' } };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 backdrop-blur">
+    <div class="container mx-auto px-4 h-14 flex items-center justify-between">
+      <a href="{{ url_for('index') }}" class="font-semibold">ACC's Market Watcher</a>
+
+      <div
+        x-data="{ dark: document.documentElement.classList.contains('dark') }"
+        x-init="$watch('dark', v => { localStorage.setItem('dark', JSON.stringify(v)); document.documentElement.classList.toggle('dark', v); })"
+      >
+        <button
+          class="text-sm px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700"
+          @click="dark = !dark"
+          x-text="dark ? '라이트' : '다크'">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mt-4 space-y-2">
+          {% for category, message in messages %}
+            <div class="px-4 py-3 rounded-xl text-sm
+                        {% if category=='success' %} bg-emerald-100 text-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-200
+                        {% elif category=='error' %} bg-rose-100 text-rose-900 dark:bg-rose-900/20 dark:text-rose-200
+                        {% else %} bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 {% endif %}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <main class="container mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}ACC's Market Watcher{% endblock %}
+{% block content %}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <div class="block-elevated p-5">
+    <div class="text-sm muted">총 워치</div>
+    <div class="text-3xl font-semibold mt-1">{{ total_watches }}</div>
+  </div>
+
+  <div class="block-elevated p-5">
+    <div class="text-sm muted">총 채널(저장)</div>
+    <div class="text-3xl font-semibold mt-1">{{ total_channels }}</div>
+  </div>
+
+  <div class="block-elevated p-5">
+    <div class="text-sm muted">최근 수집 시각(KST)</div>
+    <div class="text-2xl font-semibold mt-1">
+      {{ last_fetched_at|kfmt if last_fetched_at else "-" }}
+    </div>
+  </div>
+</div>
+
+<div class="block-elevated p-5 mb-8">
+  <form method="post" action="{{ url_for('create_watch') }}">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <label>이름</label>
+        <input type="text" name="name" placeholder="My Watch" />
+      </div>
+      <div>
+        <label>간격(분)</label>
+        <input type="number" name="interval_min" value="60" min="1" />
+      </div>
+      <div>
+        <label>페이지 수(최대)</label>
+        <input type="number" name="max_pages" value="3" min="1" />
+      </div>
+
+      <div>
+        <label>구독자 From</label>
+        <input type="number" name="subs_from" placeholder="예: 200000" />
+      </div>
+      <div>
+        <label>구독자 To</label>
+        <input type="number" name="subs_to" placeholder="예: 1000000" />
+      </div>
+      <div class="flex items-end">
+        <label class="mr-3">수익화 여부</label>
+        <input type="checkbox" name="monetization" value="1" />
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <div class="text-sm font-medium mb-2">카테고리 (복수 선택)</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+        {% for topic_id, topic_name in TOPIC_MAP.items() %}
+        <label class="flex items-center gap-2 border-soft p-2">
+          <input type="checkbox" name="topics" value="{{ topic_id }}" />
+          <span>{{ topic_name }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="mt-2 text-sm muted">미선택 시 전체 카테고리를 대상으로 검색합니다.</div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div>
+        <label>가격 From($)</label>
+        <input type="number" name="price_from" placeholder="-" />
+      </div>
+      <div>
+        <label>가격 To($)</label>
+        <input type="number" name="price_to" placeholder="-" />
+      </div>
+      <div>
+        <label>월수익 From($)</label>
+        <input type="number" name="income_from" placeholder="-" />
+      </div>
+      <div>
+        <label>월수익 To($)</label>
+        <input type="number" name="income_to" placeholder="-" />
+      </div>
+    </div>
+
+    <div class="actions mt-6">
+      <button type="submit" class="btn primary">+ 새 워치 만들기</button>
+    </div>
+  </form>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+  {% for w in watches %}
+  <div class="block-elevated p-5">
+    <div class="flex items-center justify-between">
+      <div class="text-lg font-semibold">{{ w.name }}</div>
+      <div class="flex items-center gap-2">
+        <!-- 열기 -->
+        <a class="btn pill" href="{{ url_for('watch_detail', watch_id=w.id) }}">열기</a>
+
+        <form method="post"
+              action="{{ url_for('delete_watch', watch_id=w.id) }}"
+              onsubmit="return confirm('이 워치를 정말 삭제할까요? 관련 채널도 함께 삭제됩니다.');"
+              style="display:inline">
+          <button type="submit" class="btn danger">삭제</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="mt-2 text-sm muted">간격: {{ w.interval_min or 60 }}분</div>
+    <div class="mt-1 text-sm muted">전체 카테고리{% if w.topics_list() %} 중 일부{% endif %}</div>
+
+    {% if w.filter_url %}
+      <div class="mt-3 text-xs break-all border-soft p-3">{{ w.filter_url }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

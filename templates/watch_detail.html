@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}My Watch · ACC's Market Watcher{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-semibold">My Watch</h1>
+  <div class="flex items-center gap-2">
+    <a class="btn" href="{{ url_for('index') }}">대시보드</a>
+    <a class="btn" href="{{ url_for('edit_watch', watch_id=watch.id) }}">설정 수정</a>
+
+    <form method="post" action="{{ url_for('schedule_watch', watch_id=watch.id) }}" style="display:inline">
+      <button type="submit" class="btn pill">간격 {{ watch.interval_min or 60 }}분 스케줄</button>
+    </form>
+
+    <form method="post" action="{{ url_for('run_watch_now', watch_id=watch.id) }}" style="display:inline">
+      <button type="submit" class="btn primary">즉시 실행</button>
+    </form>
+
+    <form method="post"
+          action="{{ url_for('delete_watch', watch_id=watch.id) }}"
+          onsubmit="return confirm('이 워치를 정말 삭제할까요? 관련 채널도 함께 삭제됩니다.');"
+          style="display:inline">
+      <button type="submit" class="btn danger">삭제</button>
+    </form>
+  </div>
+</div>
+
+<div class="block-elevated p-5 mb-6">
+  <div class="text-sm space-x-3">
+    <span>ID: {{ watch.id }}</span>
+    <span>·</span>
+    <span>최근 실행(KST): {{ watch.last_run_at|kfmt if watch.last_run_at else "-" }}</span>
+    <span>·</span>
+    <span>파싱 {{ watch.last_parsed }} / 저장 {{ watch.last_saved }} / 스킵 {{ watch.last_skipped }}</span>
+  </div>
+  {% if watch.filter_url %}
+  <div class="text-xs break-all mt-3 border-soft p-3">
+    {{ watch.filter_url }}
+  </div>
+  {% endif %}
+</div>
+
+<div class="mb-3 flex items-center gap-2">
+  {% set cur_sort = (sort or '') %}
+  {% set cur_order = (order or 'asc') %}
+  {% macro sort_btn(label, key) -%}
+    {%- set is_active = (cur_sort == key) -%}
+    {%- set next_order = 'desc' if (is_active and cur_order != 'desc') else 'asc' -%}
+    <a class="btn pill {% if is_active %}border-blue-400{% endif %}"
+       href="{{ url_for('watch_detail', watch_id=watch.id, sort=key, order=next_order) }}">
+      {{ label }}{% if is_active %} · {{ cur_order|upper }}{% endif %}
+    </a>
+  {%- endmacro %}
+  {{ sort_btn('가격', 'price') }}
+  {{ sort_btn('구독자', 'subs') }}
+  {{ sort_btn('최신순', 'time') }}
+</div>
+
+<div class="table">
+  <table class="table w-full">
+    <thead>
+      <tr>
+        <th class="w-[36%]">채널</th>
+        <th>토픽</th>
+        <th class="w-[12%]">구독자</th>
+        <th class="w-[12%]">가격($)</th>
+        <th class="w-[12%]">월수익($)</th>
+        <th class="w-[16%]">수집시각(KST)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ch in channels %}
+      <tr>
+        <td class="truncate">
+          {% if ch.listing_url %}
+            <a href="{{ ch.listing_url }}" target="_blank" class="underline">{{ ch.title or '(제목 없음)' }}</a>
+          {% else %}
+            {{ ch.title or '(제목 없음)' }}
+          {% endif %}
+        </td>
+        <td>{{ ch.topic or '-' }}</td>
+        <td>{{ "{:,}".format(ch.subscribers) if ch.subscribers is not none else "-" }}</td>
+        <td>
+          {% if ch.price_usd is not none %}
+            ${{ "{:,}".format(ch.price_usd) }}
+          {% else %}-{% endif %}
+        </td>
+        <td>
+          {% if ch.income_usd_month is not none %}
+            ${{ "{:,}".format(ch.income_usd_month) }}
+          {% else %}-{% endif %}
+        </td>
+        <td>{{ to_kst(ch.fetched_at) or '-' }}</td>
+      </tr>
+      {% endfor %}
+      {% if not channels %}
+      <tr>
+        <td colspan="6" class="text-center muted py-8">아직 수집된 결과가 없습니다. 상단의 “즉시 실행”을 눌러 실행해 보세요.</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
